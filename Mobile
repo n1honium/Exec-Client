@@ -1,646 +1,396 @@
 (()=>{
-  const old=document.getElementById("exec-client-widget");
-  if(old){old.__cleanup?.();old.remove()}
+  const previous=document.getElementById("exec-client-widget");
+  if(previous){previous.__cleanup?.();previous.remove()}
 
-  const fonts=document.createElement("link");
-  fonts.rel="stylesheet";
-  fonts.href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Quicksand:wght@700;800&family=Lato:wght@700;900&family=Varela+Round&display=swap";
-  document.head.appendChild(fonts);
+  const fontLink=document.createElement("link");
+  fontLink.rel="stylesheet";
+  fontLink.href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Quicksand:wght@700;800&family=Lato:wght@700;900&family=Varela+Round&display=swap";
+  document.head.appendChild(fontLink);
 
-  const gear=`<svg viewBox="0 0 24 24"><path fill="white" d="M19.14 12.94a7.5 7.5 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54c-.59.23-1.14.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58a7.5 7.5 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.21.37.3.6.22l2.39-.96c.49.39 1.04.71 1.63.94l.36 2.54c.04.24.24.42.49.42h3.8c.25 0 .45-.18.49-.42l.36-2.54c.59-.23 1.14-.55 1.63-.94l2.39.96c.23.08.48-.01.6-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>`;
-  const chart=`<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 19h16v2H2V3h2v16zm3-2V9h3v8H7zm5 0V5h3v12h-3zm5 0v-6h3v6h-3z"/></svg>`;
+  const gearSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="white" d="M19.14 12.94a7.5 7.5 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54c-.59.23-1.14.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58a7.5 7.5 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.21.37.3.6.22l2.39-.96c.49.39 1.04.71 1.63.94l.36 2.54c.04.24.24.42.49.42h3.8c.25 0 .45-.18.49-.42l.36-2.54c.59-.23 1.14-.55 1.63-.94l2.39.96c.23.08.48-.01.6-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>';
+  const chartSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 19h16v2H2V3h2v16zm3-2V9h3v8H7zm5 0V5h3v12h-3zm5 0v-6h3v6h-3z"/></svg>';
 
   const root=document.createElement("div");
   root.id="exec-client-widget";
   root.dataset.theme="emerald";
-  root.style.setProperty("--font","'Nunito',sans-serif");
+  root.style.setProperty("--ec-font","'Nunito',sans-serif");
 
   root.innerHTML=`
-    <style>
-      #exec-client-widget{
-        --a:#58d68d;--on:#40d879;--panel:rgba(12,18,16,.84);
-        --keybg:rgba(0,0,0,.38);--vfx:#62d89a;
-        --font:'Nunito',sans-serif;color:white
-      }
-      #exec-client-widget[data-theme=arctic]{--a:#69e0d0;--on:#32cdb9;--panel:rgba(10,21,30,.86);--keybg:rgba(4,17,28,.46);--vfx:#76eadb}
-      #exec-client-widget[data-theme=gold]{--a:#ffb36b;--on:#ff8f5a;--panel:rgba(30,17,14,.86);--keybg:rgba(25,10,8,.45);--vfx:#ffad70}
-      #exec-client-widget[data-theme=nebula]{--a:#c49aff;--on:#a879f5;--panel:rgba(19,14,31,.88);--keybg:rgba(15,8,28,.46);--vfx:#c29aff}
-      #exec-client-widget[data-theme=rose]{--a:#ff9fc5;--on:#f276a9;--panel:rgba(30,15,23,.88);--keybg:rgba(24,8,17,.46);--vfx:#ff9fc5}
-
-      #exec-client-widget,#exec-client-widget *{
-        box-sizing:border-box;
-        font-family:var(--font);
-        font-weight:800
-      }
-
-      #ec-title{
-        position:fixed;z-index:2147483647;top:12px;left:50%;
-        transform:translateX(-50%);margin:0;font-size:20px;
-        white-space:nowrap;animation:ec-rainbow 9s linear infinite
-      }
-
-      @keyframes ec-rainbow{
-        0%,100%{color:#ffb3c1}
-        17%{color:#ffd0a6}
-        33%{color:#fff2a8}
-        50%{color:#b8f5c2}
-        67%{color:#b5e5ff}
-        83%{color:#dfc4ff}
-      }
-
-      #ec-overlay{
-        position:fixed;z-index:2147483645;inset:0;
-        display:flex;align-items:center;justify-content:center;
-        padding:56px 20px 24px;background:#0005;
-        backdrop-filter:blur(0);opacity:0;pointer-events:none;
-        transition:opacity .28s,backdrop-filter .35s
-      }
-
-      #ec-overlay.open{
-        opacity:1;pointer-events:auto;backdrop-filter:blur(7px)
-      }
-
-      #ec-panel{
-        position:relative;z-index:1;width:min(760px,88vw);
-        height:min(680px,78vh);min-height:min(480px,70vh);
-        overflow:auto;padding:26px;color:white;background:var(--panel);
-        border-radius:18px;box-shadow:0 18px 60px #0006;
-        transform:translateY(12px) scale(.98);
-        transition:transform .24s,background .7s
-      }
-
-      #ec-overlay.open #ec-panel{transform:none}
-
-      .head{
-        position:relative;display:flex;justify-content:center;
-        align-items:center;margin-bottom:20px;min-height:36px
-      }
-
-      #ec-heading{margin:0;font-size:25px}
-      button{font:inherit;color:inherit}
-
-      .stats-btn{
-        position:absolute;right:0;width:36px;height:36px;
-        padding:8px;color:white;background:#ffffff16;border:0;
-        border-radius:9px;cursor:pointer;transition:background .2s
-      }
-
-      .stats-btn:hover,.stats-btn[aria-expanded=true]{
-        background:var(--a);color:#111
-      }
-
-      .stats-btn svg{width:100%;height:100%}
-
-      .row{
-        display:flex;align-items:center;justify-content:space-between;
-        margin:10px 0;font-size:17px
-      }
-
-      .actions{display:flex;align-items:center;gap:12px}
-      .option{margin-bottom:8px}
-
-      .switch{
-        position:relative;width:48px;height:26px;padding:0;
-        border:0;border-radius:20px;background:#555;
-        cursor:pointer;transition:background .2s;flex:none
-      }
-
-      .switch:after{
-        content:"";position:absolute;top:4px;left:4px;
-        width:18px;height:18px;background:white;
-        border-radius:50%;transition:transform .2s
-      }
-
-      .switch[aria-checked=true]{background:var(--on)}
-      .switch[aria-checked=true]:after{transform:translateX(22px)}
-
-      .gear{
-        width:30px;height:30px;padding:4px;background:none;
-        border:0;cursor:pointer;transition:transform .2s
-      }
-
-      .gear:hover{transform:rotate(35deg)}
-      .gear svg{width:100%;height:100%;pointer-events:none}
-
-      .drop{
-        max-height:0;overflow:hidden;opacity:0;
-        transform:translateY(-7px);
-        transition:max-height .38s,opacity .25s,transform .3s
-      }
-
-      .drop.show{max-height:440px;opacity:1;transform:none}
-
-      .dropin{
-        margin:4px 0 12px 12px;padding:12px;
-        border-left:2px solid var(--a);background:#ffffff08;
-        border-radius:0 8px 8px 0
-      }
-
-      .control{margin:14px 0;font-size:14px}
-
-      .slider-head{
-        display:flex;justify-content:space-between;margin-bottom:9px
-      }
-
-      .slider{
-        position:relative;height:18px;touch-action:none;
-        cursor:pointer;user-select:none
-      }
-
-      .track{
-        position:absolute;top:7px;left:0;right:0;height:5px;
-        border-radius:9px;background:#ffffff33
-      }
-
-      .fill{
-        height:100%;width:var(--p,0%);
-        border-radius:9px;background:var(--a)
-      }
-
-      .thumb{
-        position:absolute;top:50%;left:var(--p,0%);
-        width:15px;height:15px;border-radius:50%;
-        background:white;transform:translate(-50%,-50%)
-      }
-
-      .appearance{
-        margin-top:18px;padding-top:14px;
-        border-top:1px solid #ffffff24
-      }
-
-      .pickrow{
-        display:flex;align-items:center;justify-content:space-between;
-        gap:14px;margin:12px 0;font-size:14px
-      }
-
-      .picker{position:relative;width:min(250px,62%)}
-
-      .pickbtn{
-        display:flex;width:100%;align-items:center;
-        justify-content:space-between;padding:9px 11px;
-        color:white;background:var(--panel);border:1px solid var(--a);
-        border-radius:9px;text-align:left;cursor:pointer
-      }
-
-      .arrow{display:inline-block;transition:transform .25s ease}
-      .picker.open .arrow{transform:rotate(180deg)}
-
-      .menu{
-        position:absolute;z-index:4;top:calc(100% + 6px);
-        left:0;right:0;max-height:0;overflow:hidden;opacity:0;
-        background:var(--panel);border:1px solid transparent;
-        border-radius:9px;transition:max-height .24s,opacity .2s
-      }
-
-      .picker.open .menu{
-        max-height:220px;overflow:auto;opacity:1;border-color:var(--a)
-      }
-
-      .choice{
-        display:block;width:100%;padding:10px;color:white;
-        background:transparent;border:0;text-align:left;cursor:pointer
-      }
-
-      .choice:hover{color:#111;background:var(--a)}
-
-      .config-buttons{
-        display:flex;flex-wrap:wrap;gap:14px;margin-top:18px
-      }
-
-      .btn{
-        padding:10px 15px;color:white;background:#ffffff24;
-        border:1px solid #ffffff30;border-radius:9px;
-        box-shadow:0 4px 14px #0003;cursor:pointer;
-        transition:background .2s,transform .2s,opacity .2s
-      }
-
-      .btn:hover:not(:disabled){
-        background:var(--on);color:#111;transform:translateY(-1px)
-      }
-
-      .btn:disabled{opacity:.42;cursor:not-allowed}
-
-      .stats-body{
-        display:grid;grid-template-rows:0fr;opacity:0;
-        transform:translateY(-5px);
-        transition:grid-template-rows .35s,opacity .25s,transform .3s
-      }
-
-      .stats-body.show{
-        grid-template-rows:1fr;opacity:1;transform:none
-      }
-
-      .stats-inner{min-height:0;overflow:hidden}
-
-      .stat-row{
-        display:flex;justify-content:space-between;
-        padding:10px 12px;margin:8px 0;
-        background:#ffffff0b;border-radius:8px;font-size:14px
-      }
-
-      #ec-keys{
-        display:none;position:fixed;z-index:2147483644;
-        top:18px;left:18px;
-        grid-template-columns:repeat(3,var(--ks,38px));
-        gap:4px;pointer-events:none
-      }
-
-      #ec-keys span{
-        display:grid;place-items:center;width:var(--ks,38px);
-        height:var(--ks,38px);color:white;background:var(--keybg);
-        border-radius:7px;font-size:calc(var(--ks,38px)*.42);
-        transition:background .1s,transform .1s
-      }
-
-      #ec-keys span:nth-child(1){grid-column:2}
-      #ec-keys span:nth-child(2){grid-column:1}
-      #ec-keys span:nth-child(3){grid-column:2}
-      #ec-keys span:nth-child(4){grid-column:3}
-
-      #ec-keys span[data-key=Space]{
-        grid-column:1/4;justify-self:center;
-        width:calc(var(--ks,38px)*3.8);height:22px;
-        margin-top:3px;background:var(--keybg);border-radius:7px
-      }
-
-      #ec-keys span[data-key=Space]:after{
-        content:"";width:72%;height:5px;
-        border-bottom:3px solid white;border-radius:3px
-      }
-
-      #ec-keys .active{background:var(--on);transform:scale(.94)}
-
-      .stat{
-        display:none;position:fixed;z-index:2147483644;
-        left:var(--l,18px);top:var(--t,18px);
-        padding:5px 9px;color:white;background:#0006;
-        border-radius:7px;font-size:14px;pointer-events:none
-      }
-
-      .flash{animation:ec-flash .28s}
-
-      @keyframes ec-flash{
-        35%{background:var(--on);color:#111}
-      }
-
-      #ec-particles{
-        position:absolute;inset:0;z-index:2;
-        overflow:hidden;pointer-events:none
-      }
-
-      .particle{
-        position:absolute;top:var(--y);left:var(--x);
-        width:6px;height:6px;border-radius:50%;
-        background:var(--vfx);box-shadow:0 0 8px var(--vfx);
-        opacity:0;animation:ec-fly var(--d) ease-in-out forwards
-      }
-
-      @keyframes ec-fly{
-        0%{opacity:0;transform:translate(0,0)}
-        15%{opacity:.7}
-        45%{opacity:.3;transform:translate(var(--x1),var(--y1))}
-        70%{opacity:.7;transform:translate(var(--x2),var(--y2))}
-        100%{opacity:0;transform:translate(var(--x3),var(--y3))}
-      }
-
-      #ec-io{
-        position:fixed;z-index:2147483647;inset:0;
-        display:flex;align-items:center;justify-content:center;
-        padding:20px;background:#000b;backdrop-filter:blur(0);
-        opacity:0;visibility:hidden;pointer-events:none;
-        transition:opacity .28s,backdrop-filter .3s,visibility 0s .3s
-      }
-
-      #ec-io.visible{
-        opacity:1;visibility:visible;pointer-events:auto;
-        backdrop-filter:blur(5px);
-        transition:opacity .28s,backdrop-filter .3s
-      }
-
-      #io-card{
-        position:relative;width:min(560px,92vw);padding:22px;
-        color:white;background:var(--panel);
-        border:1px solid var(--a);border-radius:16px;
-        box-shadow:0 20px 60px #0009;opacity:0;
-        transform:translateY(18px) scale(.97);
-        transition:opacity .3s,transform .38s cubic-bezier(.16,1,.3,1)
-      }
-
-      #ec-io.visible #io-card{opacity:1;transform:none}
-      #io-title{margin:0 0 8px;font-size:21px}
-      #io-help{margin:0 0 12px;color:#ddd;font-size:13px}
-
-      .field-wrap{position:relative;width:100%}
-
-      .field{
-        display:block;width:100%;padding:10px;color:white;
-        background:#0006;border:1px solid #ffffff38;
-        border-radius:9px;font:800 14px/1.5 var(--font);
-        outline:none;caret-color:transparent
-      }
-
-      .field:focus{border-color:var(--a)}
-      #pw-wrap{margin:0 0 10px}
-      #editor-wrap{height:220px}
-
-      #editor{
-        height:100%;resize:vertical;
-        white-space:pre-wrap;overflow-wrap:anywhere
-      }
-
-      .mirror{
-        position:absolute;z-index:1;inset:0;padding:10px;
-        visibility:hidden;pointer-events:none;overflow:hidden;
-        white-space:pre;overflow-wrap:normal;
-        font:800 14px/1.5 var(--font)
-      }
-
-      #editor-mirror{
-        padding:10px;white-space:pre-wrap;overflow-wrap:anywhere
-      }
-
-      .caret{
-        position:absolute;z-index:3;top:0;left:0;
-        width:3px;height:21px;border-radius:999px;
-        background:var(--a);pointer-events:none
-      }
-
-      #io-buttons{
-        display:flex;justify-content:flex-end;
-        gap:14px;margin-top:15px
-      }
-
-      #status{
-        min-height:18px;margin-top:8px;
-        color:#ffb3b3;font-size:12px
-      }
-
-      #loading{
-        position:absolute;inset:0;z-index:5;
-        display:none;align-items:center;justify-content:center;
-        flex-direction:column;gap:14px;
-        background:var(--panel);border-radius:16px
-      }
-
-      #loading.show{display:flex}
-
-      .spinner{
-        width:34px;height:34px;border:3px solid #ffffff30;
-        border-top-color:var(--a);border-radius:50%;
-        animation:ec-spin .8s linear infinite
-      }
-
-      @keyframes ec-spin{
-        to{transform:rotate(360deg)}
-      }
-    </style>
-
-    <h2 id="ec-title">exec client</h2>
-
-    <div id="ec-overlay">
-      <div id="ec-particles"></div>
-
-      <section id="ec-panel">
-        <div class="head">
-          <h2 id="ec-heading">Client options</h2>
-          <button class="stats-btn" id="stats-btn" type="button" aria-label="Open stats" aria-expanded="false">
-            ${chart}
-          </button>
-        </div>
-
-        <div class="stats-body" id="stats-body">
-          <div class="stats-inner">
-            <div class="stat-row"><span>Keys pressed</span><span id="keys-count">0</span></div>
-            <div class="stat-row"><span>Clicks</span><span id="click-count">0</span></div>
-          </div>
-        </div>
-
-        <div class="option" data-name="keys">
-          <div class="row">
-            <span>Keystrokes</span>
-            <div class="actions">
-              <button class="switch" type="button" id="sw-keys" role="switch" aria-label="Toggle keystrokes" aria-checked="false"></button>
-              <button class="gear" type="button" aria-label="Configure keystrokes">${gear}</button>
-            </div>
-          </div>
-          <div class="drop"></div>
-        </div>
-
-        <div class="option" data-name="cps">
-          <div class="row">
-            <span>CPS</span>
-            <div class="actions">
-              <button class="switch" type="button" id="sw-cps" role="switch" aria-label="Toggle CPS" aria-checked="false"></button>
-              <button class="gear" type="button" aria-label="Configure CPS">${gear}</button>
-            </div>
-          </div>
-          <div class="drop"></div>
-        </div>
-
-        <div class="option" data-name="fps">
-          <div class="row">
-            <span>FPS</span>
-            <div class="actions">
-              <button class="switch" type="button" id="sw-fps" role="switch" aria-label="Toggle FPS" aria-checked="false"></button>
-              <button class="gear" type="button" aria-label="Configure FPS">${gear}</button>
-            </div>
-          </div>
-          <div class="drop"></div>
-        </div>
-
-        <div class="option">
-          <div class="row">
-            <span>VFX</span>
-            <button class="switch" type="button" id="sw-vfx" role="switch" aria-label="Toggle VFX" aria-checked="true"></button>
-          </div>
-        </div>
-
-        <div class="appearance">
-          <strong>Appearance</strong>
-
-          <div class="pickrow">
-            <span>Theme</span>
-            <div class="picker" data-type="theme">
-              <button class="pickbtn" type="button">
-                <span class="picklabel">Emerald Nights</span>
-                <span class="arrow">⌄</span>
-              </button>
-              <div class="menu">
-                <button class="choice" type="button" data-v="emerald">Emerald Nights</button>
-                <button class="choice" type="button" data-v="arctic">Arctic Aurora</button>
-                <button class="choice" type="button" data-v="gold">Golden Hour</button>
-                <button class="choice" type="button" data-v="nebula">Violet Nebula</button>
-                <button class="choice" type="button" data-v="rose">Rose Quartz</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="pickrow">
-            <span>Font</span>
-            <div class="picker" data-type="font">
-              <button class="pickbtn" type="button">
-                <span class="picklabel">Nunito Bold</span>
-                <span class="arrow">⌄</span>
-              </button>
-              <div class="menu">
-                <button class="choice" type="button" data-v="Nunito">Nunito Bold</button>
-                <button class="choice" type="button" data-v="Quicksand">Quicksand Bold</button>
-                <button class="choice" type="button" data-v="Varela Round">Varela Round</button>
-                <button class="choice" type="button" data-v="Lato">Lato Bold</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="config-buttons">
-            <button class="btn" type="button" id="export-btn">Export configuration</button>
-            <button class="btn" type="button" id="import-btn">Import configuration</button>
-          </div>
-        </div>
-      </section>
+<style>
+#exec-client-widget{
+  --ec-accent:#00ff86;--ec-strong:#00e676;--ec-panel:rgba(12,18,16,.88);
+  --ec-key-bg:rgba(0,0,0,.42);--ec-vfx:#00ff9d;--ec-font:'Nunito',sans-serif;
+  color:#fff;font-family:var(--ec-font)
+}
+#exec-client-widget[data-theme=arctic]{--ec-accent:#00ffe1;--ec-strong:#00d9c2;--ec-panel:rgba(8,20,30,.9);--ec-key-bg:rgba(4,17,28,.5);--ec-vfx:#00ffe1}
+#exec-client-widget[data-theme=gold]{--ec-accent:#ff9f00;--ec-strong:#ff6d00;--ec-panel:rgba(30,17,10,.9);--ec-key-bg:rgba(25,10,8,.5);--ec-vfx:#ffad00}
+#exec-client-widget[data-theme=nebula]{--ec-accent:#b400ff;--ec-strong:#9200ff;--ec-panel:rgba(19,12,31,.92);--ec-key-bg:rgba(15,8,28,.5);--ec-vfx:#d000ff}
+#exec-client-widget[data-theme=rose]{--ec-accent:#ff168b;--ec-strong:#e60073;--ec-panel:rgba(30,10,22,.92);--ec-key-bg:rgba(24,8,17,.5);--ec-vfx:#ff168b}
+#exec-client-widget,#exec-client-widget *{box-sizing:border-box;font-family:var(--ec-font);font-weight:800}
+#exec-client-widget button{font:inherit;color:inherit}
+#ec-title{position:fixed;z-index:2147483647;top:12px;left:50%;transform:translateX(-50%);margin:0;font-size:20px;white-space:nowrap;animation:ec-bright-rainbow 5s linear infinite}
+@keyframes ec-bright-rainbow{0%{color:#ff1744}16%{color:#ff9100}33%{color:#eeff00}50%{color:#00e676}66%{color:#00e5ff}83%{color:#d500f9}100%{color:#ff1744}}
+#ec-overlay{position:fixed;z-index:2147483645;inset:0;display:flex;align-items:center;justify-content:center;padding:56px 20px 24px;background:#0006;backdrop-filter:blur(0);opacity:0;pointer-events:none;transition:opacity .28s,backdrop-filter .35s}
+#ec-overlay.ec-open{opacity:1;pointer-events:auto;backdrop-filter:blur(7px)}
+#ec-panel{position:relative;z-index:1;width:min(760px,88vw);height:min(680px,78vh);min-height:min(480px,70vh);overflow:auto;padding:26px;color:white;background:var(--ec-panel);border-radius:18px;box-shadow:0 18px 60px #0008;transform:translateY(12px) scale(.98);transition:transform .24s,background .7s}
+#ec-overlay.ec-open #ec-panel{transform:none}
+#exec-client-widget .ec-head{position:relative;display:flex;justify-content:center;align-items:center;margin-bottom:20px;min-height:36px}
+#exec-client-widget #ec-heading{margin:0;font-size:25px}
+#exec-client-widget .ec-stats-button{position:absolute;right:0;width:36px;height:36px;padding:8px;color:white;background:#ffffff1a;border:0;border-radius:9px;cursor:pointer;transition:background .2s}
+#exec-client-widget .ec-stats-button:hover,#exec-client-widget .ec-stats-button[aria-expanded=true]{background:var(--ec-accent);color:#111}
+#exec-client-widget .ec-stats-button svg{width:100%;height:100%}
+#exec-client-widget .ec-row{display:flex;align-items:center;justify-content:space-between;margin:10px 0;font-size:17px}
+#exec-client-widget .ec-actions{display:flex;align-items:center;gap:12px}
+#exec-client-widget .ec-option{margin-bottom:8px}
+#exec-client-widget .ec-switch{position:relative;width:48px;height:26px;padding:0;border:0;border-radius:20px;background:#555;cursor:pointer;transition:background .2s;flex:none}
+#exec-client-widget .ec-switch:after{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;background:white;border-radius:50%;transition:transform .2s}
+#exec-client-widget .ec-switch[aria-checked=true]{background:var(--ec-strong)}
+#exec-client-widget .ec-switch[aria-checked=true]:after{transform:translateX(22px)}
+#exec-client-widget .ec-gear{width:30px;height:30px;padding:4px;background:none;border:0;cursor:pointer;transition:transform .2s}
+#exec-client-widget .ec-gear:hover{transform:rotate(35deg)}
+#exec-client-widget .ec-gear svg{width:100%;height:100%;pointer-events:none}
+#exec-client-widget .ec-config{max-height:0;overflow:hidden;opacity:0;transform:translateY(-7px);transition:max-height .38s,opacity .25s,transform .3s}
+#exec-client-widget .ec-config.ec-show{max-height:540px;opacity:1;transform:none}
+#exec-client-widget .ec-config-inner{margin:4px 0 12px 12px;padding:12px;border-left:2px solid var(--ec-accent);background:#ffffff0b;border-radius:0 8px 8px 0}
+#exec-client-widget .ec-control{margin:14px 0;font-size:14px}
+#exec-client-widget .ec-slider-head{display:flex;justify-content:space-between;margin-bottom:9px}
+#exec-client-widget .ec-slider{position:relative;height:18px;touch-action:none;cursor:pointer;user-select:none}
+#exec-client-widget .ec-track{position:absolute;top:7px;left:0;right:0;height:5px;border-radius:9px;background:#ffffff33}
+#exec-client-widget .ec-fill{height:100%;width:var(--ec-p,0%);border-radius:9px;background:var(--ec-accent)}
+#exec-client-widget .ec-thumb{position:absolute;top:50%;left:var(--ec-p,0%);width:15px;height:15px;border-radius:50%;background:white;transform:translate(-50%,-50%)}
+#exec-client-widget .ec-slider:focus{outline:none}
+#exec-client-widget .ec-slider:focus .ec-thumb{box-shadow:0 0 0 4px #ffffff38}
+#exec-client-widget .ec-appearance{margin-top:18px;padding-top:14px;border-top:1px solid #ffffff24}
+#exec-client-widget .ec-pickrow{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0;font-size:14px}
+#exec-client-widget .ec-picker{position:relative;width:min(250px,62%)}
+#exec-client-widget .ec-pick-button{display:flex;width:100%;align-items:center;justify-content:space-between;padding:9px 11px;color:white;background:var(--ec-panel);border:1px solid var(--ec-accent);border-radius:9px;text-align:left;cursor:pointer}
+#exec-client-widget .ec-arrow{display:inline-block;transition:transform .25s ease}
+#exec-client-widget .ec-picker.ec-open .ec-arrow{transform:rotate(180deg)}
+#exec-client-widget .ec-menu{position:absolute;z-index:4;top:calc(100% + 6px);left:0;right:0;max-height:0;overflow:hidden;opacity:0;background:var(--ec-panel);border:1px solid transparent;border-radius:9px;transition:max-height .24s,opacity .2s}
+#exec-client-widget .ec-picker.ec-open .ec-menu{max-height:220px;overflow:auto;opacity:1;border-color:var(--ec-accent)}
+#exec-client-widget .ec-choice{display:block;width:100%;padding:10px;color:white;background:transparent;border:0;text-align:left;cursor:pointer}
+#exec-client-widget .ec-choice:hover{color:#111;background:var(--ec-accent)}
+#exec-client-widget .ec-config-buttons{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px}
+#exec-client-widget .ec-button{padding:10px 15px;color:white;background:#ffffff24;border:1px solid #ffffff30;border-radius:9px;box-shadow:0 4px 14px #0004;cursor:pointer;transition:background .2s,transform .2s,opacity .2s}
+#exec-client-widget .ec-button:hover:not(:disabled){background:var(--ec-strong);color:#111;transform:translateY(-1px)}
+#exec-client-widget .ec-button:disabled{opacity:.42;cursor:not-allowed}
+#exec-client-widget .ec-stats-body{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-5px);transition:grid-template-rows .35s,opacity .25s,transform .3s}
+#exec-client-widget .ec-stats-body.ec-show{grid-template-rows:1fr;opacity:1;transform:none}
+#exec-client-widget .ec-stats-inner{min-height:0;overflow:hidden}
+#exec-client-widget .ec-stat-row{display:flex;justify-content:space-between;padding:10px 12px;margin:8px 0;background:#ffffff0b;border-radius:8px;font-size:14px}
+#ec-keys{display:none;position:fixed;z-index:2147483644;top:18px;left:18px;grid-template-columns:repeat(3,var(--ec-keys-size,38px));gap:4px;pointer-events:none}
+#ec-keys span{display:grid;place-items:center;width:var(--ec-keys-size,38px);height:var(--ec-keys-size,38px);color:white;background:var(--ec-key-bg);border-radius:7px;font-size:calc(var(--ec-keys-size,38px)*.42);transition:background .1s,transform .1s}
+#ec-keys span:nth-child(1){grid-column:2}
+#ec-keys span:nth-child(2){grid-column:1}
+#ec-keys span:nth-child(3){grid-column:2}
+#ec-keys span:nth-child(4){grid-column:3}
+#ec-keys span[data-key=Space]{grid-column:1/4;justify-self:center;width:calc(var(--ec-keys-size,38px)*3.8);height:22px;margin-top:3px;background:var(--ec-key-bg);border-radius:7px}
+#ec-keys span[data-key=Space]:after{content:"";width:72%;height:5px;border-bottom:3px solid white;border-radius:3px}
+#ec-keys .ec-active{background:var(--ec-strong);transform:scale(.94)}
+#exec-client-widget .ec-stat-display{display:none;position:fixed;z-index:2147483644;left:var(--ec-left,18px);top:var(--ec-top,18px);padding:5px 9px;color:white;background:#0008;border-radius:7px;font-size:var(--ec-stat-size,14px);pointer-events:none;white-space:nowrap}
+#ec-cps.ec-flash{animation:ec-cps-flash .28s}
+@keyframes ec-cps-flash{35%{background:var(--ec-strong);color:#111}}
+#ec-particles{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+#ec-particles .ec-particle{position:absolute;top:var(--ec-y);left:var(--ec-x);width:6px;height:6px;border-radius:50%;background:var(--ec-vfx);box-shadow:0 0 8px var(--ec-vfx);opacity:0;animation:ec-particle var(--ec-duration) ease-in-out forwards}
+@keyframes ec-particle{0%{opacity:0;transform:translate(0,0)}15%{opacity:.75}45%{opacity:.3;transform:translate(var(--ec-x1),var(--ec-y1))}70%{opacity:.75;transform:translate(var(--ec-x2),var(--ec-y2))}100%{opacity:0;transform:translate(var(--ec-x3),var(--ec-y3))}}
+#ec-mouse-strokes{display:none;position:fixed;z-index:2147483643;left:var(--ec-mouse-left,18px);top:var(--ec-mouse-top,18px);width:var(--ec-mouse-size,100px);height:var(--ec-mouse-size,100px);border:2px solid var(--ec-accent);border-radius:50%;background:rgba(0,0,0,.58);pointer-events:none}
+#ec-mouse-dot{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;background:var(--ec-accent);transform:translate(-50%,-50%);pointer-events:none}
+#ec-io{position:fixed;z-index:2147483647;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#000b;backdrop-filter:blur(0);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s,backdrop-filter .3s,visibility 0s .3s}
+#ec-io.ec-visible{opacity:1;visibility:visible;pointer-events:auto;backdrop-filter:blur(5px);transition:opacity .28s,backdrop-filter .3s}
+#ec-io-card{position:relative;width:min(560px,92vw);padding:22px;color:white;background:var(--ec-panel);border:1px solid var(--ec-accent);border-radius:16px;box-shadow:0 20px 60px #0009;opacity:0;transform:translateY(18px) scale(.97);transition:opacity .3s,transform .38s cubic-bezier(.16,1,.3,1)}
+#ec-io.ec-visible #ec-io-card{opacity:1;transform:none}
+#ec-io-title{margin:0 0 8px;font-size:21px}
+#ec-io-help{margin:0 0 12px;color:#ddd;font-size:13px}
+#ec-io .ec-field-wrap{position:relative;width:100%}
+#ec-io .ec-field{display:block;width:100%;padding:10px;color:white;background:#0006;border:1px solid #ffffff38;border-radius:9px;font:800 14px/1.5 var(--ec-font);outline:none;caret-color:transparent}
+#ec-io .ec-field:focus{border-color:var(--ec-accent)}
+#ec-password-wrap{margin-bottom:10px}
+#ec-editor-wrap{height:220px}
+#ec-editor{height:100%;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}
+#ec-io .ec-caret-mirror{position:absolute;z-index:1;inset:0;padding:10px;visibility:hidden;pointer-events:none;overflow:hidden;white-space:pre;overflow-wrap:normal;font:800 14px/1.5 var(--ec-font)}
+#ec-editor-mirror{padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#ec-io .ec-custom-caret{position:absolute;z-index:3;top:0;left:0;width:3px;height:21px;border-radius:999px;background:var(--ec-accent);pointer-events:none}
+#ec-io-buttons{display:flex;justify-content:flex-end;gap:14px;margin-top:15px}
+#ec-io-status{min-height:18px;margin-top:8px;color:#ffb3b3;font-size:12px}
+#ec-loading{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:var(--ec-panel);border-radius:16px}
+#ec-loading.ec-show{display:flex}
+#ec-loading-spinner{width:34px;height:34px;border:3px solid #ffffff30;border-top-color:var(--ec-accent);border-radius:50%;animation:ec-spin .8s linear infinite}
+@keyframes ec-spin{to{transform:rotate(360deg)}}
+</style>
+
+<h2 id="ec-title">exec client</h2>
+
+<div id="ec-overlay">
+  <div id="ec-particles"></div>
+  <section id="ec-panel">
+    <div class="ec-head">
+      <h2 id="ec-heading">Client options</h2>
+      <button class="ec-stats-button" id="ec-stats-button" type="button" aria-label="Open stats" aria-expanded="false">${chartSvg}</button>
     </div>
 
-    <div id="ec-io">
-      <div id="io-card">
-        <h3 id="io-title">Configuration</h3>
-        <p id="io-help"></p>
-
-        <div id="pw-wrap" class="field-wrap">
-          <input id="pw" class="field" type="text" autocomplete="off" placeholder="Configuration password">
-          <div id="pw-mirror" class="mirror"></div>
-          <i id="pw-caret" class="caret"></i>
-        </div>
-
-        <div id="editor-wrap" class="field-wrap" style="display:none">
-          <textarea id="editor" class="field" spellcheck="false" aria-label="Configuration text"></textarea>
-          <div id="editor-mirror" class="mirror"></div>
-          <i id="editor-caret" class="caret"></i>
-        </div>
-
-        <div id="status"></div>
-
-        <div id="io-buttons">
-          <button class="btn" type="button" id="cancel-btn">Cancel</button>
-          <button class="btn" type="button" id="copy-btn" style="display:none">Copy</button>
-          <button class="btn" type="button" id="continue-btn" disabled>Continue</button>
-          <button class="btn" type="button" id="load-btn" style="display:none">Decrypt &amp; load</button>
-        </div>
-
-        <div id="loading">
-          <div class="spinner"></div>
-          <span>Decrypting configuration…</span>
-        </div>
+    <div class="ec-stats-body" id="ec-stats-body">
+      <div class="ec-stats-inner">
+        <div class="ec-stat-row"><span>Keys pressed</span><span id="ec-keys-count">0</span></div>
+        <div class="ec-stat-row"><span>Clicks</span><span id="ec-click-count">0</span></div>
       </div>
     </div>
 
-    <div id="ec-keys">
-      <span data-key="KeyW">W</span>
-      <span data-key="KeyA">A</span>
-      <span data-key="KeyS">S</span>
-      <span data-key="KeyD">D</span>
-      <span data-key="Space"></span>
+    <div class="ec-option" data-name="keys">
+      <div class="ec-row"><span>Keystrokes</span><div class="ec-actions">
+        <button class="ec-switch" type="button" id="ec-switch-keys" role="switch" aria-label="Toggle keystrokes" aria-checked="false"></button>
+        <button class="ec-gear" type="button" aria-label="Configure keystrokes">${gearSvg}</button>
+      </div></div>
+      <div class="ec-config"></div>
     </div>
 
-    <div class="stat" id="cps">CPS: 0</div>
-    <div class="stat" id="fps">FPS: 0</div>
-  `;
+    <div class="ec-option" data-name="cps">
+      <div class="ec-row"><span>CPS</span><div class="ec-actions">
+        <button class="ec-switch" type="button" id="ec-switch-cps" role="switch" aria-label="Toggle CPS" aria-checked="false"></button>
+        <button class="ec-gear" type="button" aria-label="Configure CPS">${gearSvg}</button>
+      </div></div>
+      <div class="ec-config"></div>
+    </div>
+
+    <div class="ec-option" data-name="fps">
+      <div class="ec-row"><span>FPS</span><div class="ec-actions">
+        <button class="ec-switch" type="button" id="ec-switch-fps" role="switch" aria-label="Toggle FPS" aria-checked="false"></button>
+        <button class="ec-gear" type="button" aria-label="Configure FPS">${gearSvg}</button>
+      </div></div>
+      <div class="ec-config"></div>
+    </div>
+
+    <div class="ec-option" data-name="mouse">
+      <div class="ec-row"><span>Mouse strokes</span><div class="ec-actions">
+        <button class="ec-switch" type="button" id="ec-switch-mouse" role="switch" aria-label="Toggle mouse strokes" aria-checked="false"></button>
+        <button class="ec-gear" type="button" aria-label="Configure mouse strokes">${gearSvg}</button>
+      </div></div>
+      <div class="ec-config"></div>
+    </div>
+
+    <div class="ec-option">
+      <div class="ec-row"><span>VFX</span>
+        <button class="ec-switch" type="button" id="ec-switch-vfx" role="switch" aria-label="Toggle VFX" aria-checked="true"></button>
+      </div>
+    </div>
+
+    <div class="ec-appearance">
+      <strong>Appearance</strong>
+
+      <div class="ec-pickrow">
+        <span>Theme</span>
+        <div class="ec-picker" data-type="theme">
+          <button class="ec-pick-button" type="button"><span class="ec-pick-label">Emerald Nights</span><span class="ec-arrow">⌄</span></button>
+          <div class="ec-menu">
+            <button class="ec-choice" type="button" data-value="emerald">Emerald Nights</button>
+            <button class="ec-choice" type="button" data-value="arctic">Arctic Aurora</button>
+            <button class="ec-choice" type="button" data-value="gold">Golden Hour</button>
+            <button class="ec-choice" type="button" data-value="nebula">Violet Nebula</button>
+            <button class="ec-choice" type="button" data-value="rose">Rose Quartz</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ec-pickrow">
+        <span>Font</span>
+        <div class="ec-picker" data-type="font">
+          <button class="ec-pick-button" type="button"><span class="ec-pick-label">Nunito Bold</span><span class="ec-arrow">⌄</span></button>
+          <div class="ec-menu">
+            <button class="ec-choice" type="button" data-value="Nunito">Nunito Bold</button>
+            <button class="ec-choice" type="button" data-value="Quicksand">Quicksand Bold</button>
+            <button class="ec-choice" type="button" data-value="Varela Round">Varela Round</button>
+            <button class="ec-choice" type="button" data-value="Lato">Lato Bold</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ec-config-buttons">
+        <button class="ec-button" type="button" id="ec-export-button">Export configuration</button>
+        <button class="ec-button" type="button" id="ec-import-button">Import configuration</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="ec-keys">
+  <span data-key="KeyW">W</span><span data-key="KeyA">A</span>
+  <span data-key="KeyS">S</span><span data-key="KeyD">D</span>
+  <span data-key="Space"></span>
+</div>
+<div class="ec-stat-display" id="ec-cps">CPS: 0</div>
+<div class="ec-stat-display" id="ec-fps">FPS: 0</div>
+<div id="ec-mouse-strokes"><span id="ec-mouse-dot"></span></div>
+
+<div id="ec-io">
+  <div id="ec-io-card">
+    <h3 id="ec-io-title">Configuration</h3>
+    <p id="ec-io-help"></p>
+
+    <div class="ec-field-wrap" id="ec-password-wrap">
+      <input class="ec-field" id="ec-password" type="text" autocomplete="off" placeholder="Configuration password">
+      <div class="ec-caret-mirror" id="ec-password-mirror"></div>
+      <i class="ec-custom-caret" id="ec-password-caret"></i>
+    </div>
+
+    <div class="ec-field-wrap" id="ec-editor-wrap" style="display:none">
+      <textarea class="ec-field" id="ec-editor" spellcheck="false" aria-label="Configuration text"></textarea>
+      <div class="ec-caret-mirror" id="ec-editor-mirror"></div>
+      <i class="ec-custom-caret" id="ec-editor-caret"></i>
+    </div>
+
+    <div id="ec-io-status"></div>
+
+    <div id="ec-io-buttons">
+      <button class="ec-button" type="button" id="ec-cancel-button">Cancel</button>
+      <button class="ec-button" type="button" id="ec-copy-button" style="display:none">Copy</button>
+      <button class="ec-button" type="button" id="ec-continue-button" disabled>Continue</button>
+      <button class="ec-button" type="button" id="ec-load-button" style="display:none">Decrypt &amp; load</button>
+    </div>
+
+    <div id="ec-loading"><div id="ec-loading-spinner"></div><span>Decrypting configuration…</span></div>
+  </div>
+</div>`;
 
   document.body.appendChild(root);
 
-  const q=s=>root.querySelector(s);
-  const overlay=q("#ec-overlay");
-  const particles=q("#ec-particles");
-  const keys=q("#ec-keys");
-  const cps=q("#cps");
-  const fps=q("#fps");
-  const io=q("#ec-io");
-  const pw=q("#pw");
-  const editor=q("#editor");
+  const $=selector=>root.querySelector(selector);
+  const overlay=$("#ec-overlay");
+  const particles=$("#ec-particles");
+  const keys=$("#ec-keys");
+  const cps=$("#ec-cps");
+  const fps=$("#ec-fps");
+  const mouseIndicator=$("#ec-mouse-strokes");
+  const mouseDot=$("#ec-mouse-dot");
+  const io=$("#ec-io");
+  const passwordInput=$("#ec-password");
+  const editor=$("#ec-editor");
 
-  const vals={
-    keys:{size:38,top:18,left:18},
-    cps:{top:180,left:18},
-    fps:{top:215,left:18}
+  const settings={
+    positions:{
+      keys:{size:38,top:18,left:18},
+      cps:{size:14,top:180,left:18},
+      fps:{size:14,top:215,left:18},
+      mouse:{size:100,top:18,left:18}
+    },
+    toggles:{keys:false,cps:false,fps:false,mouse:false,vfx:true},
+    mouseMobile:false,
+    stats:{keysPressed:0,clicks:0}
   };
 
-  const defs={
+  const controlDefinitions={
     keys:[
       ["size","Size",24,64],
       ["top","Distance from top",0,500],
       ["left","Distance from left",0,500]
     ],
     cps:[
+      ["size","Text size",8,40],
       ["top","Distance from top",0,500],
       ["left","Distance from left",0,500]
     ],
     fps:[
+      ["size","Text size",8,40],
       ["top","Distance from top",0,500],
       ["left","Distance from left",0,500]
+    ],
+    mouse:[
+      ["size","Circle size",40,220],
+      ["top","Distance from top",0,700],
+      ["left","Distance from left",0,1000]
     ]
   };
 
-  cps.style.top="180px";
-  fps.style.top="215px";
-
-  let keyCount=0;
-  let clickCount=0;
-  let vfx=true;
+  const clicks=[];
   let vfxTimer=0;
-  let clicks=[];
-  let lastShift=0;
-  let ioMode="export";
+  let fpsFrame=0;
+  let frameCount=0;
+  let frameStart=performance.now();
+  let lastShiftTime=0;
+  let mouseResetTimer=0;
+  let mouseEnabled=settings.toggles.mouse;
 
-  function makeSlider(name,key,min,max,container){
-    const el=container.querySelector(".slider");
-    const val=container.querySelector(".val");
-    let current=vals[name][key];
+  function applyPositions(){
+    keys.style.top=settings.positions.keys.top+"px";
+    keys.style.left=settings.positions.keys.left+"px";
+    keys.style.setProperty("--ec-keys-size",settings.positions.keys.size+"px");
+
+    for(const element of [cps,fps]){
+      const name=element===cps?"cps":"fps";
+      element.style.top=settings.positions[name].top+"px";
+      element.style.left=settings.positions[name].left+"px";
+      element.style.setProperty("--ec-stat-size",settings.positions[name].size+"px");
+    }
+
+    mouseIndicator.style.top=settings.positions.mouse.top+"px";
+    mouseIndicator.style.left=settings.positions.mouse.left+"px";
+    mouseIndicator.style.width=settings.positions.mouse.size+"px";
+    mouseIndicator.style.height=settings.positions.mouse.size+"px";
+  }
+
+  function setToggle(name,on){
+    settings.toggles[name]=Boolean(on);
+    const button=$("#ec-switch-"+name);
+    if(button)button.setAttribute("aria-checked",String(Boolean(on)));
+
+    if(name==="keys")keys.style.display=on?"grid":"none";
+    if(name==="cps")cps.style.display=on?"block":"none";
+    if(name==="fps")fps.style.display=on?"block":"none";
+    if(name==="mouse"){
+      mouseEnabled=Boolean(on);
+      mouseIndicator.style.display=on?"block":"none";
+      if(!on)centerMouseDot();
+    }
+    if(name==="vfx"){
+      if(on)startVfx();
+      else stopVfx();
+    }
+  }
+
+  function makeSlider(name,key,min,max,control){
+    const slider=control.querySelector(".ec-slider");
+    const valueLabel=control.querySelector(".ec-value");
+    let current=settings.positions[name][key];
     let target=current;
+    let animationFrame=0;
     let dragging=false;
-    let frame=0;
 
     function draw(){
-      el.style.setProperty("--p",((current-min)/(max-min)*100)+"%");
-      el.setAttribute("aria-valuenow",Math.round(current));
-      val.textContent=Math.round(current);
-      vals[name][key]=current;
-
-      const item=name==="keys"?keys:name==="cps"?cps:fps;
-
-      if(key==="size"){
-        item.style.setProperty("--ks",current+"px");
-      }else{
-        item.style[key]=current+"px";
-      }
+      const percentage=((current-min)/(max-min))*100;
+      slider.style.setProperty("--ec-p",percentage+"%");
+      slider.setAttribute("aria-valuenow",String(Math.round(current)));
+      valueLabel.textContent=String(Math.round(current));
+      settings.positions[name][key]=current;
+      applyPositions();
     }
 
     function animate(){
-      frame=0;
+      animationFrame=0;
       current+=(target-current)*.22;
       if(Math.abs(target-current)<.05)current=target;
       draw();
-      if(current!==target)frame=requestAnimationFrame(animate);
+      if(current!==target)animationFrame=requestAnimationFrame(animate);
     }
 
-    function setFromPointer(event){
-      const rect=el.getBoundingClientRect();
+    function updateFromPointer(event){
+      const rect=slider.getBoundingClientRect();
       target=min+Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width))*(max-min);
-      if(!frame)frame=requestAnimationFrame(animate);
+      if(!animationFrame)animationFrame=requestAnimationFrame(animate);
     }
 
-    el.addEventListener("pointerdown",event=>{
+    slider.addEventListener("pointerdown",event=>{
       dragging=true;
-      el.setPointerCapture(event.pointerId);
-      setFromPointer(event);
+      slider.setPointerCapture(event.pointerId);
+      updateFromPointer(event);
       event.preventDefault();
     });
 
-    el.addEventListener("pointermove",event=>{
-      if(dragging)setFromPointer(event);
+    slider.addEventListener("pointermove",event=>{
+      if(dragging)updateFromPointer(event);
     });
 
-    el.addEventListener("pointerup",()=>dragging=false);
-    el.addEventListener("pointercancel",()=>dragging=false);
+    slider.addEventListener("pointerup",()=>dragging=false);
+    slider.addEventListener("pointercancel",()=>dragging=false);
 
-    el.addEventListener("keydown",event=>{
+    slider.addEventListener("keydown",event=>{
       const step=event.shiftKey?10:1;
 
       if(event.key==="ArrowRight"||event.key==="ArrowUp"){
@@ -652,110 +402,123 @@
       }
 
       event.preventDefault();
-      if(!frame)frame=requestAnimationFrame(animate);
+      if(!animationFrame)animationFrame=requestAnimationFrame(animate);
     });
 
     draw();
   }
 
   function buildConfig(name,drop){
-    drop.innerHTML=
-      `<div class="dropin"><b>${name.toUpperCase()} settings</b>`+
-      defs[name].map(([key,label,min,max])=>`
-        <div class="control">
-          <div class="slider-head">
-            <span>${label}</span>
-            <span class="val">${Math.round(vals[name][key])}</span>
-          </div>
-          <div class="slider" tabindex="0" role="slider"
-            aria-label="${label}" aria-valuemin="${min}" aria-valuemax="${max}">
-            <div class="track"><div class="fill"></div></div>
-            <div class="thumb"></div>
-          </div>
-        </div>`).join("")+
-      `</div>`;
+    const definitions=controlDefinitions[name];
 
-    defs[name].forEach(([key,label,min,max],index)=>{
-      makeSlider(name,key,min,max,drop.querySelectorAll(".control")[index]);
+    drop.innerHTML=`
+      <div class="ec-config-inner">
+        <strong>${name==="mouse"?"MOUSE STROKES":name.toUpperCase()} SETTINGS</strong>
+        ${definitions.map(([key,label,min,max])=>`
+          <div class="ec-control">
+            <div class="ec-slider-head">
+              <span>${label}</span>
+              <span class="ec-value">${Math.round(settings.positions[name][key])}</span>
+            </div>
+            <div class="ec-slider" tabindex="0" role="slider" aria-label="${label}" aria-valuemin="${min}" aria-valuemax="${max}">
+              <div class="ec-track"><div class="ec-fill"></div></div>
+              <div class="ec-thumb"></div>
+            </div>
+          </div>
+        `).join("")}
+        ${name==="mouse"?`
+          <div class="ec-row">
+            <span>Mobile mode (track right side only)</span>
+            <button class="ec-switch" type="button" id="ec-mouse-mobile-switch" role="switch" aria-label="Mobile mode" aria-checked="${settings.mouseMobile}"></button>
+          </div>
+        `:""}
+      </div>
+    `;
+
+    definitions.forEach(([key,label,min,max],index)=>{
+      makeSlider(name,key,min,max,drop.querySelectorAll(".ec-control")[index]);
     });
+
+    if(name==="mouse"){
+      drop.querySelector("#ec-mouse-mobile-switch").addEventListener("click",event=>{
+        settings.mouseMobile=!settings.mouseMobile;
+        event.currentTarget.setAttribute("aria-checked",String(settings.mouseMobile));
+        if(settings.mouseMobile&&lastMouseX<window.innerWidth/2)centerMouseDot();
+      });
+    }
   }
 
-  root.querySelectorAll(".gear").forEach(button=>{
+  root.querySelectorAll(".ec-gear").forEach(button=>{
     button.addEventListener("click",event=>{
       event.preventDefault();
       event.stopPropagation();
 
-      const option=button.closest(".option");
-      const drop=option.querySelector(".drop");
+      const option=button.closest(".ec-option");
+      const drop=option.querySelector(".ec-config");
       const name=option.dataset.name;
+      const isOpen=drop.classList.contains("ec-show");
 
-      if(drop.classList.contains("show")){
-        drop.classList.remove("show");
+      if(isOpen){
+        drop.classList.remove("ec-show");
+        button.setAttribute("aria-expanded","false");
       }else{
         if(!drop.dataset.ready){
           buildConfig(name,drop);
-          drop.dataset.ready="1";
+          drop.dataset.ready="true";
         }
-        requestAnimationFrame(()=>drop.classList.add("show"));
+        requestAnimationFrame(()=>drop.classList.add("ec-show"));
+        button.setAttribute("aria-expanded","true");
       }
     });
   });
 
-  root.querySelectorAll(".switch").forEach(button=>{
+  root.querySelectorAll(".ec-switch[id^=ec-switch-]").forEach(button=>{
     button.addEventListener("click",()=>{
-      const on=button.getAttribute("aria-checked")!=="true";
-      button.setAttribute("aria-checked",String(on));
-
-      const name=button.id.slice(3);
-
+      const name=button.id.replace("ec-switch-","");
       if(name==="vfx"){
-        vfx=on;
-        if(on)startVfx();
+        settings.toggles.vfx=!settings.toggles.vfx;
+        button.setAttribute("aria-checked",String(settings.toggles.vfx));
+        if(settings.toggles.vfx)startVfx();
         else stopVfx();
         return;
       }
-
-      const element=name==="keys"?keys:name==="cps"?cps:fps;
-      element.style.display=on?(name==="keys"?"grid":"block"):"none";
+      setToggle(name,!settings.toggles[name]);
     });
   });
 
-  q("#stats-btn").addEventListener("click",()=>{
-    const button=q("#stats-btn");
+  $("#ec-stats-button").addEventListener("click",event=>{
+    const button=event.currentTarget;
     const open=button.getAttribute("aria-expanded")!=="true";
     button.setAttribute("aria-expanded",String(open));
     button.setAttribute("aria-label",open?"Close stats":"Open stats");
-    q("#stats-body").classList.toggle("show",open);
+    $("#ec-stats-body").classList.toggle("ec-show",open);
   });
 
-  root.querySelectorAll(".picker").forEach(picker=>{
-    const button=picker.querySelector(".pickbtn");
-
-    button.addEventListener("click",event=>{
+  root.querySelectorAll(".ec-picker").forEach(picker=>{
+    picker.querySelector(".ec-pick-button").addEventListener("click",event=>{
       event.preventDefault();
       event.stopPropagation();
 
-      const open=!picker.classList.contains("open");
-
-      root.querySelectorAll(".picker.open").forEach(other=>{
-        if(other!==picker)other.classList.remove("open");
+      const shouldOpen=!picker.classList.contains("ec-open");
+      root.querySelectorAll(".ec-picker.ec-open").forEach(other=>{
+        if(other!==picker)other.classList.remove("ec-open");
       });
 
-      picker.classList.toggle("open",open);
+      picker.classList.toggle("ec-open",shouldOpen);
     });
 
-    picker.querySelectorAll(".choice").forEach(choice=>{
+    picker.querySelectorAll(".ec-choice").forEach(choice=>{
       choice.addEventListener("click",event=>{
         event.preventDefault();
         event.stopPropagation();
 
-        picker.querySelector(".picklabel").textContent=choice.textContent;
-        picker.classList.remove("open");
+        picker.querySelector(".ec-pick-label").textContent=choice.textContent;
+        picker.classList.remove("ec-open");
 
         if(picker.dataset.type==="theme"){
-          root.dataset.theme=choice.dataset.v;
+          root.dataset.theme=choice.dataset.value;
         }else{
-          root.style.setProperty("--font","'"+choice.dataset.v+"',sans-serif");
+          root.style.setProperty("--ec-font","'"+choice.dataset.value+"',sans-serif");
         }
       });
     });
@@ -763,8 +526,8 @@
 
   function closePickers(event){
     if(!root.contains(event.target)){
-      root.querySelectorAll(".picker.open").forEach(picker=>{
-        picker.classList.remove("open");
+      root.querySelectorAll(".ec-picker.ec-open").forEach(picker=>{
+        picker.classList.remove("ec-open");
       });
     }
   }
@@ -772,99 +535,88 @@
   document.addEventListener("click",closePickers);
 
   function setPicker(type,value){
-    const picker=q(`.picker[data-type="${type}"]`);
-    const choice=picker&&picker.querySelector(`[data-v="${value}"]`);
+    const picker=root.querySelector('.ec-picker[data-type="'+type+'"]');
+    const choice=picker&&picker.querySelector('[data-value="'+value+'"]');
     if(!choice)return;
 
-    picker.querySelector(".picklabel").textContent=choice.textContent;
+    picker.querySelector(".ec-pick-label").textContent=choice.textContent;
 
     if(type==="theme"){
       root.dataset.theme=value;
     }else{
-      root.style.setProperty("--font","'"+value+"',sans-serif");
+      root.style.setProperty("--ec-font","'"+value+"',sans-serif");
     }
   }
 
   function exportState(){
-    return {
+    return{
       format:"exec-client-config",
       version:1,
       theme:root.dataset.theme,
-      font:root.style.getPropertyValue("--font").match(/'([^']+)'/)?.[1]||"Nunito",
-      toggles:{
-        keys:q("#sw-keys").getAttribute("aria-checked")==="true",
-        cps:q("#sw-cps").getAttribute("aria-checked")==="true",
-        fps:q("#sw-fps").getAttribute("aria-checked")==="true",
-        vfx
-      },
-      positions:JSON.parse(JSON.stringify(vals)),
-      stats:{
-        keysPressed:keyCount,
-        clicks:clickCount
-      }
+      font:root.style.getPropertyValue("--ec-font").match(/'([^']+)'/)?.[1]||"Nunito",
+      positions:JSON.parse(JSON.stringify(settings.positions)),
+      toggles:{...settings.toggles},
+      mouseMobile:settings.mouseMobile,
+      stats:{...settings.stats}
     };
   }
 
   function applyState(data){
     if(!data||data.format!=="exec-client-config"||data.version!==1){
-      throw new Error("Unsupported configuration.");
+      throw new Error("Unsupported configuration format.");
     }
 
     if(
       !["emerald","arctic","gold","nebula","rose"].includes(data.theme)||
       !["Nunito","Quicksand","Varela Round","Lato"].includes(data.font)
     ){
-      throw new Error("Unknown theme or font.");
+      throw new Error("Configuration contains an unknown theme or font.");
     }
 
     root.dataset.theme=data.theme;
     setPicker("theme",data.theme);
     setPicker("font",data.font);
 
-    for(const name of ["keys","cps","fps"]){
-      for(const key of Object.keys(vals[name])){
+    for(const name of ["keys","cps","fps","mouse"]){
+      for(const key of Object.keys(settings.positions[name])){
         const value=Number(data.positions?.[name]?.[key]);
         if(Number.isFinite(value)){
-          vals[name][key]=Math.max(
-            key==="size"?24:0,
-            Math.min(key==="size"?64:500,value)
-          );
+          const limits=controlDefinitions[name].find(item=>item[0]===key);
+          settings.positions[name][key]=Math.max(limits[2],Math.min(limits[3],value));
         }
       }
     }
 
-    for(const [name,key] of [["keys","keys"],["cps","cps"],["fps","fps"]]){
-      const on=!!data.toggles?.[key];
-      q("#sw-"+name).setAttribute("aria-checked",String(on));
-
-      const element=name==="keys"?keys:name==="cps"?cps:fps;
-      element.style.display=on?(name==="keys"?"grid":"block"):"none";
+    for(const name of ["keys","cps","fps","mouse"]){
+      setToggle(name,Boolean(data.toggles?.[name]));
     }
 
-    vfx=typeof data.toggles?.vfx==="boolean"?data.toggles.vfx:true;
-    q("#sw-vfx").setAttribute("aria-checked",String(vfx));
+    settings.toggles.vfx=typeof data.toggles?.vfx==="boolean"?data.toggles.vfx:true;
+    $("#ec-switch-vfx").setAttribute("aria-checked",String(settings.toggles.vfx));
+    if(settings.toggles.vfx)startVfx();
+    else stopVfx();
 
-    keyCount=Math.max(0,Number(data.stats?.keysPressed)||0);
-    clickCount=Math.max(0,Number(data.stats?.clicks)||0);
+    settings.mouseMobile=Boolean(data.mouseMobile);
+    settings.stats.keysPressed=Math.max(0,Number(data.stats?.keysPressed)||0);
+    settings.stats.clicks=Math.max(0,Number(data.stats?.clicks)||0);
 
-    q("#keys-count").textContent=keyCount;
-    q("#click-count").textContent=clickCount;
+    $("#ec-keys-count").textContent=settings.stats.keysPressed;
+    $("#ec-click-count").textContent=settings.stats.clicks;
 
-    root.querySelectorAll(".option[data-name]").forEach(option=>{
-      const drop=option.querySelector(".drop");
-      if(drop.dataset.ready){
+    root.querySelectorAll(".ec-option[data-name]").forEach(option=>{
+      const drop=option.querySelector(".ec-config");
+      if(drop.dataset.ready==="true"){
         buildConfig(option.dataset.name,drop);
       }
     });
 
-    if(vfx&&overlay.classList.contains("open"))startVfx();
-    else if(!vfx)stopVfx();
+    applyPositions();
   }
 
   function bytesToBase64(bytes){
-    let result="";
-    bytes.forEach(byte=>result+=String.fromCharCode(byte));
-    return btoa(result);
+    let binary="";
+    bytes.forEach(byte=>binary+=String.fromCharCode(byte));
+    return btoa(binary);
   }
 
   function base64ToBytes(value){
@@ -873,20 +625,11 @@
 
   async function deriveKey(password,salt,iterations){
     const material=await crypto.subtle.importKey(
-      "raw",
-      new TextEncoder().encode(password),
-      "PBKDF2",
-      false,
-      ["deriveKey"]
+      "raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveKey"]
     );
 
     return crypto.subtle.deriveKey(
-      {
-        name:"PBKDF2",
-        salt,
-        iterations,
-        hash:"SHA-256"
-      },
+      {name:"PBKDF2",salt,iterations,hash:"SHA-256"},
       material,
       {name:"AES-GCM",length:256},
       false,
@@ -895,15 +638,12 @@
   }
 
   async function encryptConfiguration(text,password){
-    if(!crypto.subtle){
-      throw new Error("Encryption needs a secure HTTPS page.");
-    }
+    if(!crypto.subtle)throw new Error("Encryption requires a secure HTTPS page.");
 
     const iterations=310000;
     const salt=crypto.getRandomValues(new Uint8Array(16));
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const key=await deriveKey(password,salt,iterations);
-
     const encrypted=await crypto.subtle.encrypt(
       {name:"AES-GCM",iv},
       key,
@@ -922,12 +662,9 @@
   }
 
   async function decryptConfiguration(text,password){
-    if(!crypto.subtle){
-      throw new Error("Decryption needs a secure HTTPS page.");
-    }
+    if(!crypto.subtle)throw new Error("Decryption requires a secure HTTPS page.");
 
     let envelope;
-
     try{
       envelope=JSON.parse(text);
     }catch{
@@ -944,11 +681,7 @@
       throw new Error("Unsupported encrypted configuration.");
     }
 
-    const key=await deriveKey(
-      password,
-      base64ToBytes(envelope.salt),
-      envelope.iterations
-    );
+    const key=await deriveKey(password,base64ToBytes(envelope.salt),envelope.iterations);
 
     try{
       const decrypted=await crypto.subtle.decrypt(
@@ -956,109 +689,75 @@
         key,
         base64ToBytes(envelope.data)
       );
-
       return new TextDecoder().decode(decrypted);
     }catch{
       throw new Error("Decryption failed. Check the password and pasted text.");
     }
   }
 
-  const pwWrap=q("#pw-wrap");
-  const editorWrap=q("#editor-wrap");
-  const continueButton=q("#continue-btn");
-  const loadButton=q("#load-btn");
-  const copyButton=q("#copy-btn");
-  const status=q("#status");
+  const passwordWrap=$("#ec-password-wrap");
+  const editorWrap=$("#ec-editor-wrap");
+  const continueButton=$("#ec-continue-button");
+  const loadButton=$("#ec-load-button");
+  const copyButton=$("#ec-copy-button");
+  const ioStatus=$("#ec-io-status");
+  let ioMode="export";
 
   function showPhase(phase){
     io.dataset.phase=phase;
-
-    pwWrap.style.display=
-      phase==="export-password"||phase==="import"?"block":"none";
-
-    editorWrap.style.display=
-      phase==="import"||phase==="export-copy"?"block":"none";
-
-    continueButton.style.display=
-      phase==="export-password"?"inline-block":"none";
-
-    loadButton.style.display=
-      phase==="import"?"inline-block":"none";
-
-    copyButton.style.display=
-      phase==="export-copy"?"inline-block":"none";
-
-    q("#cancel-btn").textContent=
-      phase==="export-copy"?"Done":"Cancel";
+    passwordWrap.style.display=(phase==="export-password"||phase==="import")?"block":"none";
+    editorWrap.style.display=(phase==="import"||phase==="export-copy")?"block":"none";
+    continueButton.style.display=phase==="export-password"?"inline-block":"none";
+    loadButton.style.display=phase==="import"?"inline-block":"none";
+    copyButton.style.display=phase==="export-copy"?"inline-block":"none";
+    $("#ec-cancel-button").textContent=phase==="export-copy"?"Done":"Cancel";
 
     if(phase==="export-password"){
-      q("#io-title").textContent="Export configuration";
-      q("#io-help").textContent="Choose a password to encrypt your configuration.";
-      continueButton.disabled=!pw.value;
+      $("#ec-io-title").textContent="Export configuration";
+      $("#ec-io-help").textContent="Choose a password to encrypt your configuration.";
+      continueButton.disabled=!passwordInput.value;
       continueButton.textContent="Continue";
     }else if(phase==="export-copy"){
-      q("#io-title").textContent="Encrypted configuration";
-      q("#io-help").textContent="Copy this encrypted text and save it somewhere safe.";
+      $("#ec-io-title").textContent="Encrypted configuration";
+      $("#ec-io-help").textContent="Copy this encrypted text and save it somewhere safe.";
     }else{
-      q("#io-title").textContent="Import configuration";
-      q("#io-help").textContent="Paste encrypted configuration text and enter its password.";
+      $("#ec-io-title").textContent="Import configuration";
+      $("#ec-io-help").textContent="Paste encrypted configuration text and enter its password.";
       loadButton.textContent="Decrypt & load";
     }
   }
 
   function openIO(mode){
     ioMode=mode;
-    status.textContent="";
-    status.style.color="var(--a)";
-    pw.value="";
-    q("#loading").classList.remove("show");
+    ioStatus.textContent="";
+    ioStatus.style.color="var(--ec-accent)";
+    passwordInput.value="";
     editor.value="";
     editor.readOnly=false;
+    $("#ec-loading").classList.remove("ec-show");
 
     showPhase(mode==="export"?"export-password":"import");
-    io.classList.add("visible");
+    io.classList.add("ec-visible");
 
     setTimeout(()=>{
-      if(mode==="export"){
-        pw.focus();
-        updateCaret(pw);
-      }else{
-        editor.focus();
-        updateCaret(editor);
-      }
+      const field=mode==="export"?passwordInput:editor;
+      field.focus();
+      updateCustomCaret(field);
     },350);
   }
 
-  q("#export-btn").addEventListener("click",()=>openIO("export"));
-  q("#import-btn").addEventListener("click",()=>openIO("import"));
-
-  q("#cancel-btn").addEventListener("click",()=>{
-    io.classList.remove("visible");
-  });
+  $("#ec-export-button").addEventListener("click",()=>openIO("export"));
+  $("#ec-import-button").addEventListener("click",()=>openIO("import"));
+  $("#ec-cancel-button").addEventListener("click",()=>io.classList.remove("ec-visible"));
 
   io.addEventListener("click",event=>{
-    if(event.target===io)io.classList.remove("visible");
+    if(event.target===io)io.classList.remove("ec-visible");
   });
 
-  pw.addEventListener("input",()=>{
-    if(ioMode==="export"){
-      continueButton.disabled=!pw.value;
-    }
-    updateCaret(pw);
-  });
-
-  ["keyup","click","select","scroll"].forEach(type=>{
-    pw.addEventListener(type,()=>updateCaret(pw));
-  });
-
-  ["input","keyup","click","select","scroll"].forEach(type=>{
-    editor.addEventListener(type,()=>updateCaret(editor));
-  });
-
-  function updateCaret(field){
-    const passwordField=field===pw;
-    const mirror=q(passwordField?"#pw-mirror":"#editor-mirror");
-    const caret=q(passwordField?"#pw-caret":"#editor-caret");
+  function updateCustomCaret(field){
+    const isPassword=field===passwordInput;
+    const mirror=$(isPassword?"#ec-password-mirror":"#ec-editor-mirror");
+    const caret=$(isPassword?"#ec-password-caret":"#ec-editor-caret");
     const style=getComputedStyle(field);
     const position=field.selectionStart||0;
 
@@ -1068,8 +767,8 @@
     mirror.style.padding=style.padding;
     mirror.style.width=field.clientWidth+"px";
     mirror.style.height=field.clientHeight+"px";
-    mirror.style.whiteSpace=passwordField?"pre":"pre-wrap";
-    mirror.style.overflowWrap=passwordField?"normal":"anywhere";
+    mirror.style.whiteSpace=isPassword?"pre":"pre-wrap";
+    mirror.style.overflowWrap=isPassword?"normal":"anywhere";
 
     mirror.textContent=field.value.slice(0,position);
 
@@ -1081,34 +780,45 @@
     mirror.scrollLeft=field.scrollLeft;
 
     caret.style.transform=
-      `translate(${Math.max(0,marker.offsetLeft-field.scrollLeft)}px,`+
-      `${passwordField?0:marker.offsetTop-field.scrollTop}px)`;
+      "translate("+Math.max(0,marker.offsetLeft-field.scrollLeft)+"px,"+
+      (isPassword?0:marker.offsetTop-field.scrollTop)+"px)";
 
     caret.style.height=(parseFloat(style.lineHeight)||21)+"px";
   }
 
+  passwordInput.addEventListener("input",()=>{
+    if(ioMode==="export")continueButton.disabled=!passwordInput.value;
+    updateCustomCaret(passwordInput);
+  });
+
+  for(const eventName of ["keyup","click","select","scroll"]){
+    passwordInput.addEventListener(eventName,()=>updateCustomCaret(passwordInput));
+    editor.addEventListener(eventName,()=>updateCustomCaret(editor));
+  }
+
+  editor.addEventListener("input",()=>updateCustomCaret(editor));
+
   continueButton.addEventListener("click",async()=>{
-    if(!pw.value)return;
+    if(!passwordInput.value)return;
 
     continueButton.disabled=true;
-    status.textContent="Encrypting configuration…";
+    ioStatus.textContent="Encrypting configuration…";
 
     try{
       const encrypted=await encryptConfiguration(
         JSON.stringify(exportState()),
-        pw.value
+        passwordInput.value
       );
 
       editor.value=encrypted;
       editor.readOnly=true;
       showPhase("export-copy");
-
-      status.textContent="Encrypted text generated. Use Copy to copy it.";
-      requestAnimationFrame(()=>updateCaret(editor));
+      ioStatus.textContent="Encrypted text generated. Use Copy to copy it.";
+      requestAnimationFrame(()=>updateCustomCaret(editor));
     }catch(error){
-      status.textContent=error.message||"Could not encrypt configuration.";
+      ioStatus.textContent=error.message||"Could not encrypt configuration.";
     }finally{
-      continueButton.disabled=!pw.value;
+      continueButton.disabled=!passwordInput.value;
     }
   });
 
@@ -1117,68 +827,100 @@
 
     try{
       await navigator.clipboard.writeText(editor.value);
-      status.textContent="Configuration copied.";
+      ioStatus.textContent="Configuration copied.";
     }catch{
       editor.focus();
       editor.select();
-
       try{
         document.execCommand("copy");
-        status.textContent="Configuration copied.";
+        ioStatus.textContent="Configuration copied.";
       }catch{
-        status.textContent="Select and copy the text above.";
+        ioStatus.textContent="Select and copy the text above.";
       }
     }
   });
 
   loadButton.addEventListener("click",async()=>{
-    if(!pw.value){
-      status.textContent="Enter the configuration password.";
+    if(!passwordInput.value){
+      ioStatus.textContent="Enter the configuration password.";
       return;
     }
-
     if(!editor.value.trim()){
-      status.textContent="Paste encrypted configuration text first.";
+      ioStatus.textContent="Paste encrypted configuration text first.";
       return;
     }
 
-    q("#loading").classList.add("show");
+    $("#ec-loading").classList.add("ec-show");
     loadButton.disabled=true;
-
-    await new Promise(resolve=>{
-      requestAnimationFrame(()=>setTimeout(resolve,40));
-    });
+    await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,40)));
 
     try{
-      const plain=await decryptConfiguration(editor.value,pw.value);
+      const plain=await decryptConfiguration(editor.value,passwordInput.value);
       applyState(JSON.parse(plain));
-
-      status.style.color="var(--a)";
-      status.textContent="Configuration and stats loaded.";
-
-      setTimeout(()=>io.classList.remove("visible"),700);
+      ioStatus.style.color="var(--ec-accent)";
+      ioStatus.textContent="Configuration and stats loaded.";
+      setTimeout(()=>io.classList.remove("ec-visible"),700);
     }catch(error){
-      status.style.color="#ffb3b3";
-      status.textContent=error.message||"Could not decrypt configuration.";
+      ioStatus.style.color="#ffb3b3";
+      ioStatus.textContent=error.message||"Could not decrypt configuration.";
     }finally{
-      q("#loading").classList.remove("show");
+      $("#ec-loading").classList.remove("ec-show");
       loadButton.disabled=false;
     }
   });
 
+  let lastMouseX=0;
+  let lastMouseY=0;
+
+  function centerMouseDot(){
+    mouseDot.style.transform="translate(-50%,-50%)";
+    mouseDot.style.transition="transform .32s cubic-bezier(.16,1,.3,1)";
+  }
+
+  function trackMouse(event){
+    lastMouseX=event.clientX;
+    lastMouseY=event.clientY;
+
+    if(!mouseEnabled)return;
+
+    if(settings.mouseMobile&&event.clientX<window.innerWidth/2){
+      clearTimeout(mouseResetTimer);
+      centerMouseDot();
+      return;
+    }
+
+    const distance=Math.hypot(event.movementX,event.movementY);
+    if(distance<.1)return;
+
+    clearTimeout(mouseResetTimer);
+
+    const radius=settings.positions.mouse.size/2;
+    const maxDistance=Math.max(0,radius-9);
+    const travel=Math.min(maxDistance,distance*2.4);
+    const magnitude=Math.hypot(event.movementX,event.movementY)||1;
+    const x=(event.movementX/magnitude)*travel;
+    const y=(event.movementY/magnitude)*travel;
+
+    mouseDot.style.transition="none";
+    mouseDot.style.transform=`translate(calc(-50% + ${x}px),calc(-50% + ${y}px))`;
+
+    mouseResetTimer=setTimeout(centerMouseDot,100);
+  }
+
+  document.addEventListener("mousemove",trackMouse,true);
+
   function spawnParticle(){
-    if(!vfx||!overlay.classList.contains("open")||particles.childElementCount>=14)return;
+    if(!settings.toggles.vfx||!overlay.classList.contains("ec-open")||particles.childElementCount>=14)return;
 
     const particle=document.createElement("i");
-    particle.className="particle";
-
-    particle.style.setProperty("--x",Math.random()*96+"vw");
-    particle.style.setProperty("--y",Math.random()*92+"vh");
-    particle.style.setProperty("--d",8+Math.random()*6+"s");
+    particle.className="ec-particle";
+    particle.style.setProperty("--ec-x",Math.random()*96+"vw");
+    particle.style.setProperty("--ec-y",Math.random()*92+"vh");
+    particle.style.setProperty("--ec-duration",8+Math.random()*6+"s");
 
     for(let index=1;index<=3;index++){
-      particle.style.setProperty("--x"+index,(Math.random()*140-70)+"px");
-      particle.style.setProperty("--y"+index,(Math.random()*140-70)+"px");
+      particle.style.setProperty("--ec-x"+index,(Math.random()*140-70)+"px");
+      particle.style.setProperty("--ec-y"+index,(Math.random()*140-70)+"px");
     }
 
     particles.appendChild(particle);
@@ -1186,12 +928,8 @@
   }
 
   function startVfx(){
-    if(!vfx||!overlay.classList.contains("open")||vfxTimer)return;
-
-    for(let index=0;index<5;index++){
-      setTimeout(spawnParticle,index*250);
-    }
-
+    if(!settings.toggles.vfx||!overlay.classList.contains("ec-open")||vfxTimer)return;
+    for(let index=0;index<5;index++)setTimeout(spawnParticle,index*250);
     vfxTimer=setInterval(spawnParticle,1000);
   }
 
@@ -1201,103 +939,94 @@
     particles.replaceChildren();
   }
 
-  function setOpen(open){
-    overlay.classList.toggle("open",open);
-
-    if(open){
-      startVfx();
-    }else{
+  function setMenuOpen(open){
+    overlay.classList.toggle("ec-open",open);
+    if(open)startVfx();
+    else{
       stopVfx();
-
-      root.querySelectorAll(".picker.open").forEach(picker=>{
-        picker.classList.remove("open");
-      });
+      root.querySelectorAll(".ec-picker.ec-open").forEach(picker=>picker.classList.remove("ec-open"));
     }
   }
 
-  function keyDown(event){
-    if(io.classList.contains("visible"))return;
+  function onKeyDown(event){
+    if(io.classList.contains("ec-visible"))return;
 
     if(!event.repeat){
-      keyCount++;
-      q("#keys-count").textContent=keyCount;
+      settings.stats.keysPressed++;
+      $("#ec-keys-count").textContent=settings.stats.keysPressed;
     }
 
-    if(
-      event.code==="ShiftRight" &&
-      !event.repeat &&
-      Date.now()-lastShift>280
-    ){
+    if(event.code==="ShiftRight"&&!event.repeat&&Date.now()-lastShiftTime>280){
       event.preventDefault();
-      lastShift=Date.now();
-      setOpen(!overlay.classList.contains("open"));
+      lastShiftTime=Date.now();
+      setMenuOpen(!overlay.classList.contains("ec-open"));
     }
 
-    const key=root.querySelector(`[data-key="${event.code}"]`);
-    if(key)key.classList.add("active");
+    const key=root.querySelector('[data-key="'+event.code+'"]');
+    if(key)key.classList.add("ec-active");
   }
 
-  function keyUp(event){
-    const key=root.querySelector(`[data-key="${event.code}"]`);
-    if(key)key.classList.remove("active");
+  function onKeyUp(event){
+    const key=root.querySelector('[data-key="'+event.code+'"]');
+    if(key)key.classList.remove("ec-active");
   }
 
   overlay.addEventListener("click",event=>{
-    if(event.target===overlay)setOpen(false);
+    if(event.target===overlay)setMenuOpen(false);
   });
 
-  document.addEventListener("keydown",keyDown,true);
-  document.addEventListener("keyup",keyUp,true);
+  document.addEventListener("keydown",onKeyDown,true);
+  document.addEventListener("keyup",onKeyUp,true);
 
-  function mouseDown(event){
+  function onMouseDown(event){
     if(event.button!==0)return;
 
-    clickCount++;
-    q("#click-count").textContent=clickCount;
+    settings.stats.clicks++;
+    $("#ec-click-count").textContent=settings.stats.clicks;
     clicks.push(Date.now());
 
-    cps.classList.remove("flash");
+    cps.classList.remove("ec-flash");
     void cps.offsetWidth;
-    cps.classList.add("flash");
+    cps.classList.add("ec-flash");
   }
 
-  document.addEventListener("mousedown",mouseDown,true);
-
-  let frames=0;
-  let frameStart=performance.now();
-  let frameId;
+  document.addEventListener("mousedown",onMouseDown,true);
 
   function updateFps(now){
-    frames++;
+    frameCount++;
 
     if(now-frameStart>=1000){
-      fps.textContent="FPS: "+Math.round(frames*1000/(now-frameStart));
-      frames=0;
+      fps.textContent="FPS: "+Math.round(frameCount*1000/(now-frameStart));
+      frameCount=0;
       frameStart=now;
     }
 
-    frameId=requestAnimationFrame(updateFps);
+    fpsFrame=requestAnimationFrame(updateFps);
   }
 
-  frameId=requestAnimationFrame(updateFps);
+  fpsFrame=requestAnimationFrame(updateFps);
 
   const cpsTimer=setInterval(()=>{
     const cutoff=Date.now()-1000;
-
-    while(clicks.length&&clicks[0]<cutoff){
-      clicks.shift();
-    }
-
+    while(clicks.length&&clicks[0]<cutoff)clicks.shift();
     cps.textContent="CPS: "+clicks.length;
   },200);
 
+  applyPositions();
+  setToggle("keys",false);
+  setToggle("cps",false);
+  setToggle("fps",false);
+  setToggle("mouse",false);
+
   root.__cleanup=()=>{
-    document.removeEventListener("keydown",keyDown,true);
-    document.removeEventListener("keyup",keyUp,true);
-    document.removeEventListener("mousedown",mouseDown,true);
+    document.removeEventListener("keydown",onKeyDown,true);
+    document.removeEventListener("keyup",onKeyUp,true);
+    document.removeEventListener("mousedown",onMouseDown,true);
+    document.removeEventListener("mousemove",trackMouse,true);
     document.removeEventListener("click",closePickers);
-    cancelAnimationFrame(frameId);
+    cancelAnimationFrame(fpsFrame);
     clearInterval(cpsTimer);
     clearInterval(vfxTimer);
+    clearTimeout(mouseResetTimer);
   };
 })();
